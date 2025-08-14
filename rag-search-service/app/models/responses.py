@@ -2,8 +2,8 @@ from pydantic import BaseModel
 from typing import List, Dict, Any, Optional
 
 class SearchHit(BaseModel):
-    _id: str
-    _score: float
+    id: str
+    score: float
     fields: Optional[Dict[str, Any]] = None
 
 class SearchResponse(BaseModel):

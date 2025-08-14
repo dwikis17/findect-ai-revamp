@@ -9,7 +9,7 @@ class SearchRequest(BaseModel):
     include_metadata: Optional[bool] = True
 
 class UpsertRecord(BaseModel):
-    _id: str
+    id: str
     chunk_text: str
     attendee_id: Optional[str] = None
     user_id: Optional[str] = None
@@ -22,7 +22,7 @@ class UpsertRequest(BaseModel):
     records: List[UpsertRecord]
 
 class UpdateMetadataRecord(BaseModel):
-    _id: str
+    id: str
     visible_events: Optional[List[str]] = None
     skills: Optional[List[str]] = None
     seniority: Optional[str] = None

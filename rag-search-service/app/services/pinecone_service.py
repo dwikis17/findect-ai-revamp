@@ -103,10 +103,17 @@ class PineconeService:
     
     def upsert_records(self, records: List[Dict[str, Any]]) -> Dict[str, Any]:
         try:
-            result = self.index.upsert_records(namespace=self.namespace, records=records)
+            print(f"Upserting {len(records)} records into namespace {self.namespace}")
+            # Remove keys with None values to satisfy Pinecone's type constraints
+            sanitized: List[Dict[str, Any]] = []
+            for r in records:
+                sanitized.append({k: v for k, v in r.items() if v is not None})
+            print(f"Records: {sanitized}")
+            result = self.index.upsert_records(namespace=self.namespace, records=sanitized)
             time.sleep(2)  # Allow time for indexing
             return result
         except Exception as e:
+            print(f"Upsert failed: {str(e)}")
             raise UpsertError(f"Upsert failed: {str(e)}")
     
     def update_metadata(self, records: List[Dict[str, Any]]) -> Dict[str, Any]:

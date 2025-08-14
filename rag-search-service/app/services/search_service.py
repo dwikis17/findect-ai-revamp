@@ -24,8 +24,8 @@ class SearchService:
         hits = []
         for hit in results["result"]["hits"]:
             search_hit = SearchHit(
-                _id=hit["_id"],
-                _score=hit["_score"],
+                id=hit.get("_id") or hit.get("id"),
+                score=hit.get("_score") or hit.get("score"),
                 fields=hit.get("fields") if request.include_metadata else None
             )
             hits.append(search_hit)
@@ -40,7 +40,8 @@ class SearchService:
         # Convert request to records format
         records = []
         for record in request.records:
-            record_dict = record.model_dump()
+            # Exclude None fields to avoid Pinecone rejecting nulls
+            record_dict = record.model_dump(exclude_none=True)
             records.append(record_dict)
         
         return self.pinecone_service.upsert_records(records)
