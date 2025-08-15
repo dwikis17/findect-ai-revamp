@@ -1,0 +1,202 @@
+[
+  {
+    "id": "prof-001",
+    "chunk_text": "Alice is a senior data engineer with strong Python and Airflow skills. She specializes in building scalable data pipelines and has extensive experience with cloud platforms.",
+    "attendee_id": "att-001",
+    "user_id": "usr-001",
+    "visible_events": ["event-123", "event-789", "event-2024"],
+    "skills": ["python", "airflow", "sql", "aws", "docker"],
+    "seniority": "senior",
+    "profession": "data engineer"
+  },
+  {
+    "id": "prof-002",
+    "chunk_text": "Bob is a mid-level machine learning engineer experienced with PyTorch and computer vision. He works on developing ML models for image recognition systems.",
+    "attendee_id": "att-002",
+    "user_id": "usr-002",
+    "visible_events": ["event-456", "event-ai-2024"],
+    "skills": ["pytorch", "python", "computer vision", "tensorflow", "opencv"],
+    "seniority": "mid",
+    "profession": "ml engineer"
+  },
+  {
+    "id": "prof-003",
+    "chunk_text": "Carol is a junior data analyst learning SQL and data visualization. She's passionate about turning data into actionable insights and creating compelling dashboards.",
+    "attendee_id": "att-003",
+    "user_id": "usr-003",
+    "visible_events": ["event-999", "event-beginner"],
+    "skills": ["sql", "tableau", "excel", "python"],
+    "seniority": "junior",
+    "profession": "data analyst"
+  },
+  {
+    "id": "prof-004",
+    "chunk_text": "David is a lead software engineer specializing in backend development with Java and Spring Boot. He has extensive experience in microservices architecture.",
+    "attendee_id": "att-004",
+    "user_id": "usr-004",
+    "visible_events": ["event-123", "event-456", "event-arch"],
+    "skills": ["java", "spring boot", "microservices", "docker", "kubernetes"],
+    "seniority": "lead",
+    "profession": "software engineer"
+  },
+  {
+    "id": "prof-005",
+    "chunk_text": "Emma is a senior frontend developer expert in React and TypeScript. She creates beautiful, responsive user interfaces and has a strong focus on accessibility.",
+    "attendee_id": "att-005",
+    "user_id": "usr-005",
+    "visible_events": ["event-frontend", "event-2024"],
+    "skills": ["react", "typescript", "javascript", "css", "accessibility"],
+    "seniority": "senior",
+    "profession": "frontend developer"
+  },
+  {
+    "id": "prof-006",
+    "chunk_text": "Frank is a DevOps engineer with expertise in CI/CD pipelines and infrastructure as code. He manages cloud infrastructure and ensures system reliability.",
+    "attendee_id": "att-006",
+    "user_id": "usr-006",
+    "visible_events": ["event-devops", "event-cloud"],
+    "skills": ["terraform", "jenkins", "aws", "docker", "kubernetes"],
+    "seniority": "senior",
+    "profession": "devops engineer"
+  },
+  {
+    "id": "prof-007",
+    "chunk_text": "Grace is a mid-level product manager with a background in data science. She bridges the gap between technical teams and business stakeholders.",
+    "attendee_id": "att-007",
+    "user_id": "usr-007",
+    "visible_events": ["event-pm", "event-2024"],
+    "skills": ["product strategy", "data analysis", "agile", "user research", "sql"],
+    "seniority": "mid",
+    "profession": "product manager"
+  },
+  {
+    "id": "prof-008",
+    "chunk_text": "Henry is a junior full-stack developer learning both frontend and backend technologies. He's enthusiastic about building complete web applications.",
+    "attendee_id": "att-008",
+    "user_id": "usr-008",
+    "visible_events": ["event-beginner", "event-fullstack"],
+    "skills": ["javascript", "node.js", "react", "express", "mongodb"],
+    "seniority": "junior",
+    "profession": "full-stack developer"
+  },
+  {
+    "id": "prof-009",
+    "chunk_text": "Iris is a senior data scientist specializing in natural language processing and recommendation systems. She has published research papers in top conferences.",
+    "attendee_id": "att-009",
+    "user_id": "usr-009",
+    "visible_events": ["event-ai-2024", "event-nlp"],
+    "skills": ["python", "tensorflow", "nlp", "recommendation systems", "research"],
+    "seniority": "senior",
+    "profession": "data scientist"
+  },
+  {
+    "id": "prof-010",
+    "chunk_text": "Jack is a mid-level cybersecurity analyst focused on threat detection and incident response. He helps organizations protect against cyber attacks.",
+    "attendee_id": "att-010",
+    "user_id": "usr-010",
+    "visible_events": ["event-security", "event-2024"],
+    "skills": ["threat hunting", "siem", "incident response", "network security", "python"],
+    "seniority": "mid",
+    "profession": "cybersecurity analyst"
+  },
+  {
+    "id": "prof-011",
+    "chunk_text": "Kate is a lead UX designer with expertise in user research and design systems. She creates intuitive user experiences for complex applications.",
+    "attendee_id": "att-011",
+    "user_id": "usr-011",
+    "visible_events": ["event-ux", "event-design"],
+    "skills": ["user research", "design systems", "figma", "prototyping", "usability testing"],
+    "seniority": "lead",
+    "profession": "ux designer"
+  },
+  {
+    "id": "prof-012",
+    "chunk_text": "Liam is a junior QA engineer learning automated testing frameworks. He ensures software quality through comprehensive testing strategies.",
+    "attendee_id": "att-012",
+    "user_id": "usr-012",
+    "visible_events": ["event-beginner", "event-qa"],
+    "skills": ["selenium", "junit", "manual testing", "test planning", "bug tracking"],
+    "seniority": "junior",
+    "profession": "qa engineer"
+  },
+  {
+    "id": "prof-013",
+    "chunk_text": "Maya is a senior blockchain developer with expertise in smart contracts and decentralized applications. She's passionate about Web3 technologies.",
+    "attendee_id": "att-013",
+    "user_id": "usr-013",
+    "visible_events": ["event-blockchain", "event-web3"],
+    "skills": ["solidity", "ethereum", "smart contracts", "web3.js", "blockchain architecture"],
+    "seniority": "senior",
+    "profession": "blockchain developer"
+  },
+  {
+    "id": "prof-014",
+    "chunk_text": "Noah is a mid-level mobile developer specializing in iOS development with Swift. He creates native mobile applications with excellent user experience.",
+    "attendee_id": "att-014",
+    "user_id": "usr-014",
+    "visible_events": ["event-mobile", "event-ios"],
+    "skills": ["swift", "ios", "xcode", "core data", "swiftui"],
+    "seniority": "mid",
+    "profession": "mobile developer"
+  },
+  {
+    "id": "prof-015",
+    "chunk_text": "Olivia is a junior business analyst learning to translate business requirements into technical specifications. She helps bridge business and IT teams.",
+    "attendee_id": "att-015",
+    "user_id": "usr-015",
+    "visible_events": ["event-beginner", "event-ba"],
+    "skills": ["requirements gathering", "process modeling", "sql", "excel", "documentation"],
+    "seniority": "junior",
+    "profession": "business analyst"
+  },
+  {
+    "id": "prof-016",
+    "chunk_text": "Paul is a senior cloud architect designing scalable cloud solutions. He has extensive experience with AWS, Azure, and Google Cloud Platform.",
+    "attendee_id": "att-016",
+    "user_id": "usr-016",
+    "visible_events": ["event-cloud", "event-arch"],
+    "skills": ["aws", "azure", "gcp", "cloud architecture", "terraform", "kubernetes"],
+    "seniority": "senior",
+    "profession": "cloud architect"
+  },
+  {
+    "id": "prof-017",
+    "chunk_text": "Quinn is a mid-level game developer working with Unity and C#. They create engaging gameplay experiences and interactive 3D environments.",
+    "attendee_id": "att-017",
+    "user_id": "usr-017",
+    "visible_events": ["event-gamedev", "event-unity"],
+    "skills": ["unity", "c#", "game design", "3d modeling", "animation"],
+    "seniority": "mid",
+    "profession": "game developer"
+  },
+  {
+    "id": "prof-018",
+    "chunk_text": "Rachel is a junior data engineer learning ETL processes and data warehousing. She's passionate about building reliable data infrastructure.",
+    "attendee_id": "att-018",
+    "user_id": "usr-018",
+    "visible_events": ["event-beginner", "event-data"],
+    "skills": ["python", "sql", "etl", "data warehousing", "airflow"],
+    "seniority": "junior",
+    "profession": "data engineer"
+  },
+  {
+    "id": "prof-019",
+    "chunk_text": "Sam is a senior systems administrator managing enterprise IT infrastructure. They ensure high availability and security of critical systems.",
+    "attendee_id": "att-019",
+    "user_id": "usr-019",
+    "visible_events": ["event-sysadmin", "event-enterprise"],
+    "skills": ["linux", "windows server", "active directory", "virtualization", "backup systems"],
+    "seniority": "senior",
+    "profession": "systems administrator"
+  },
+  {
+    "id": "prof-020",
+    "chunk_text": "Taylor is a mid-level technical writer creating comprehensive documentation for software products. They make complex technical concepts accessible to users.",
+    "attendee_id": "att-020",
+    "user_id": "usr-020",
+    "visible_events": ["event-docs", "event-2024"],
+    "skills": ["technical writing", "markdown", "api documentation", "user guides", "content management"],
+    "seniority": "mid",
+    "profession": "technical writer"
+  }
+]

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "prof-001",
+    "chunk_text": "Alice is a senior data engineer with strong Python and Airflow skills.",
+    "visible_events": ["event-123", "event-789"],
+    "skills": ["python", "airflow", "sql"],
+    "seniority": "senior",
+    "profession": "data engineer"
+  },
+  {
+    "id": "prof-002",
+    "chunk_text": "Bob is a mid-level machine learning engineer experienced with PyTorch.",
+    "visible_events": ["event-456"],
+    "skills": ["pytorch", "python"],
+    "seniority": "mid",
+    "profession": "ml engineer"
+  },
+  {
+    "id": "prof-003",
+    "chunk_text": "Carol is a junior analyst learning SQL and data visualization.",
+    "visible_events": ["event-999"],
+    "skills": ["sql", "tableau"],
+    "seniority": "junior",
+    "profession": "data analyst"
+  }
+]
+
+

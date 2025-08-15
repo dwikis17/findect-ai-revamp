@@ -83,7 +83,7 @@
               "code": 200,
               "_postman_previewlanguage": "json",
               "header": [ { "key": "Content-Type", "value": "application/json" } ],
-              "body": "{\n  \"hits\": [\n    {\n      \"_id\": \"doc-123\",\n      \"_score\": 0.9123,\n      \"fields\": {\n        \"visible_events\": [\"event-123\"],\n        \"skills\": [\"python\", \"ml\"],\n        \"seniority\": \"senior\",\n        \"profession\": \"data engineer\",\n        \"chunk_text\": \"...document chunk text...\"\n      }\n    }\n  ],\n  \"total_results\": 1,\n  \"query\": \"find data engineers skilled in python\"\n}"
+              "body": "{\n  \"hits\": [\n    {\n      \"id\": \"doc-123\",\n      \"score\": 0.9123,\n      \"fields\": {\n        \"visible_events\": [\"event-123\"],\n        \"skills\": [\"python\", \"ml\"],\n        \"seniority\": \"senior\",\n        \"profession\": \"data engineer\",\n        \"chunk_text\": \"...document chunk text...\"\n      }\n    }\n  ],\n  \"total_results\": 1,\n  \"query\": \"find data engineers skilled in python\"\n}"
             },
             {
               "name": "500 Error",
@@ -114,7 +114,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"records\": [\n    {\n      \"_id\": \"doc-123\",\n      \"chunk_text\": \"Alice is a senior data engineer with strong Python skills\",\n      \"attendee_id\": \"att-1\",\n      \"user_id\": \"usr-1\",\n      \"visible_events\": [\"event-123\"],\n      \"skills\": [\"python\", \"airflow\"],\n      \"seniority\": \"senior\",\n      \"profession\": \"data engineer\"\n    },\n    {\n      \"_id\": \"doc-456\",\n      \"chunk_text\": \"Bob is a mid-level ML engineer\",\n      \"visible_events\": [\"event-456\"],\n      \"skills\": [\"pytorch\"],\n      \"seniority\": \"mid\",\n      \"profession\": \"ml engineer\"\n    }\n  ]\n}"
+              "raw": "{\n  \"records\": [\n    {\n      \"id\": \"doc-123\",\n      \"chunk_text\": \"Alice is a senior data engineer with strong Python skills\",\n      \"attendee_id\": \"att-1\",\n      \"user_id\": \"usr-1\",\n      \"visible_events\": [\"event-123\"],\n      \"skills\": [\"python\", \"airflow\"],\n      \"seniority\": \"senior\",\n      \"profession\": \"data engineer\"\n    },\n    {\n      \"id\": \"doc-456\",\n      \"chunk_text\": \"Bob is a mid-level ML engineer\",\n      \"visible_events\": [\"event-456\"],\n      \"skills\": [\"pytorch\"],\n      \"seniority\": \"mid\",\n      \"profession\": \"ml engineer\"\n    }\n  ]\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/upsert",
@@ -173,7 +173,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"records\": [\n    {\n      \"_id\": \"doc-123\",\n      \"visible_events\": [\"event-789\"],\n      \"skills\": [\"python\", \"sql\"],\n      \"seniority\": \"lead\",\n      \"profession\": \"data engineer\"\n    }\n  ]\n}"
+              "raw": "{\n  \"records\": [\n    {\n      \"id\": \"doc-123\",\n      \"visible_events\": [\"event-789\"],\n      \"skills\": [\"python\", \"sql\"],\n      \"seniority\": \"lead\",\n      \"profession\": \"data engineer\"\n    }\n  ]\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/update-metadata",
@@ -193,7 +193,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"records\": [\n    {\n      \"_id\": \"doc-123\",\n      \"visible_events\": [\"event-789\"],\n      \"skills\": [\"python\", \"sql\"],\n      \"seniority\": \"lead\",\n      \"profession\": \"data engineer\"\n    }\n  ]\n}"
+                  "raw": "{\n  \"records\": [\n    {\n      \"id\": \"doc-123\",\n      \"visible_events\": [\"event-789\"],\n      \"skills\": [\"python\", \"sql\"],\n      \"seniority\": \"lead\",\n      \"profession\": \"data engineer\"\n    }\n  ]\n}"
                 },
                 "url": { "raw": "{{baseUrl}}/update-metadata", "host": ["{{baseUrl}}"], "path": ["update-metadata"] }
               },
