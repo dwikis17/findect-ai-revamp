@@ -12,10 +12,10 @@ API_HOST=0.0.0.0
 API_PORT=8000
 
 # For QA endpoint (ChatGPT)
-OPENAI_API_KEY=your_openai_key
-OPENAI_MODEL=gpt-4o-mini
-OPENAI_TEMPERATURE=0.2
-OPENAI_MAX_OUTPUT_TOKENS=600
+OPENAI_API_KEY=your_openai_key // optional
+OPENAI_MODEL=gpt-4o-mini //optional
+OPENAI_TEMPERATURE=0.2 //optional
+OPENAI_MAX_OUTPUT_TOKENS=600 //optional
 ```
 
 2. Create a virtualenv and install dependencies:
@@ -91,6 +91,60 @@ Notes:
 - Requires `OPENAI_API_KEY` set in `.env`.
 - If no relevant context is found, the API returns a fallback answer: "I don't know based on the available context."
 
+## Recommend Endpoint (Profile → Query → Top 3 with Reasons)
+
+- Path: `POST /api/v1/recommend`
+- Flow: LLM builds a concise query from the provided `profile` and `motivations` → Pinecone retrieves top_k (default 10) and reranks to top N (default 3) → LLM writes tailored reasons for each top candidate.
+- Request:
+
+```json
+{
+  "profile": {
+    "role": "founder",
+    "industry": "climate tech",
+    "location": "SF"
+  },
+  "motivations": {
+    "goal": "meet senior data scientists interested in climate"
+  },
+  "top_k": 10,
+  "rerank_top_n": 3
+}
+```
+
+- Response:
+
+```json
+{
+  "query": "senior data scientists interested in climate",
+  "candidates": [
+    {
+      "id": "doc-123",
+      "score": 0.94,
+      "reasoning": "- Works on climate modeling with Python\n- Senior experience aligns with founder needs",
+      "fields": { "chunk_text": "..." }
+    },
+    {
+      "id": "doc-456",
+      "score": 0.92,
+      "reasoning": "- Published research in sustainability\n- Active in Bay Area climate community",
+      "fields": { "chunk_text": "..." }
+    },
+    {
+      "id": "doc-789",
+      "score": 0.91,
+      "reasoning": "- Leads data science team in clean energy\n- Mentors founders on data hiring",
+      "fields": { "chunk_text": "..." }
+    }
+  ]
+}
+```
+
+Notes:
+
+- Requires `OPENAI_API_KEY` set in `.env`.
+- You can tune retrieval size via `top_k` and rerank size via `rerank_top_n`.
+
 ## Seeding data (populate Pinecone)
 
 You can upsert sample or custom data directly via the CLI seeding script.
@@ -116,3 +170,4 @@ Import `CH4-RAG-Search.postman_collection.json` and use:
 - `POST /api/v1/upsert` to add records
 - `POST /api/v1/search` to retrieve documents
 - `POST /api/v1/qa` to get grounded answers with citations
+- `POST /api/v1/recommend` to get top 3 candidates with tailored reasons
