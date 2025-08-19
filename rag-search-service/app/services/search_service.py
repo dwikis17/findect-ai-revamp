@@ -1,11 +1,15 @@
 from typing import Dict, Any, List, Optional
 from app.services.pinecone_service import PineconeService
-from app.models.requests import SearchRequest, UpsertRequest, UpdateMetadataRequest
-from app.models.responses import SearchResponse, SearchHit
+from app.models.requests import SearchRequest, UpsertRequest, UpdateMetadataRequest, QARequest, RecommendRequest
+from app.models.responses import SearchResponse, SearchHit, QAResponse, QASource, RecommendResponse, RecommendedCandidate
+from app.services.llm_service import LLMService
+from app.services.prompt_builder import build_rag_messages, build_query_from_profile_messages, build_recommendations_messages
 
 class SearchService:
     def __init__(self):
         self.pinecone_service = PineconeService()
+        # LLM service is optional; instantiate lazily in qa() to allow service to run without OPENAI keys
+        self._llm_service: LLMService | None = None
     
     def _build_combined_text(self, record: Dict[str, Any]) -> str:
         parts: List[str] = []
@@ -101,4 +105,114 @@ class SearchService:
             "status": "healthy",
             "index_stats": stats
         }
+
+    def _get_llm(self) -> LLMService:
+        if self._llm_service is None:
+            self._llm_service = LLMService()
+        return self._llm_service
+
+    def qa(self, request: QARequest) -> QAResponse:
+        # Ensure we have content fields for the prompt
+        fields = [
+            "chunk_text",
+            "visible_events",
+            "attendee_id",
+            "user_id",
+            "skills",
+            "seniority",
+            "profession",
+        ]
+
+        results = self.pinecone_service.search(
+            query=request.query,
+            top_k=request.top_k,
+            filters=request.filters,
+            rerank=request.rerank,
+            fields=fields,
+        )
+
+        raw_hits = results.get("result", {}).get("hits", [])
+        if not raw_hits:
+            return QAResponse(answer="I don't know based on the available context.", sources=[], query=request.query)
+
+        messages = build_rag_messages(request.query, raw_hits)
+        answer = self._get_llm().generate(messages)
+
+        sources: list[QASource] = []
+        if request.include_sources:
+            for hit in raw_hits:
+                sources.append(
+                    QASource(
+                        id=hit.get("_id") or hit.get("id"),
+                        score=hit.get("_score") or hit.get("score"),
+                        fields=hit.get("fields"),
+                    )
+                )
+
+        return QAResponse(answer=answer, sources=sources, query=request.query)
+
+    def recommend(self, request: RecommendRequest) -> RecommendResponse:
+        # 1) LLM: generate a concise query from profile & motivations
+        query_messages = build_query_from_profile_messages(request.profile, request.motivations)
+        generated_query = self._get_llm().generate(query_messages).strip().strip('"')
+        if not generated_query:
+            generated_query = "people with similar interests"
+
+        # 2) RAG: search top_k and rerank to top N (default 3), return the top N
+        fields = [
+            "chunk_text",
+            "visible_events",
+            "attendee_id",
+            "user_id",
+            "skills",
+            "seniority",
+            "profession",
+        ]
+        rerank = {"model": "bge-reranker-v2-m3", "top_n": request.rerank_top_n, "rank_fields": ["chunk_text"]}
+        results = self.pinecone_service.search(
+            query=generated_query,
+            top_k=request.top_k,
+            filters=request.filters,
+            rerank=rerank,
+            fields=fields,
+        )
+        raw_hits = results.get("result", {}).get("hits", [])
+        top_hits = raw_hits[: request.rerank_top_n] if raw_hits else []
+
+        # 3) LLM: generate tailored reasons for each top candidate
+        if not top_hits:
+            return RecommendResponse(query=generated_query, candidates=[])
+
+        reasons_messages = build_recommendations_messages(generated_query, top_hits, request.profile, request.motivations)
+        reasons_json = self._get_llm().generate(reasons_messages)
+
+        # Basic robust parse: attempt to locate a JSON object
+        import json, re
+        match = re.search(r"\{[\s\S]*\}", reasons_json)
+        obj = {"candidates": []}
+        if match:
+            try:
+                obj = json.loads(match.group(0))
+            except Exception:
+                obj = {"candidates": []}
+
+        reasoning_map = {}
+        for item in obj.get("candidates", []):
+            cid = str(item.get("id", "")).strip()
+            if cid:
+                reasoning_map[cid] = str(item.get("reasoning", "")).strip()
+
+        candidates: list[RecommendedCandidate] = []
+        for h in top_hits:
+            cid = h.get("_id") or h.get("id")
+            candidates.append(
+                RecommendedCandidate(
+                    id=cid,
+                    score=h.get("_score") or h.get("score"),
+                    reasoning=reasoning_map.get(cid, ""),
+                    fields=h.get("fields"),
+                )
+            )
+
+        return RecommendResponse(query=generated_query, candidates=candidates)
 

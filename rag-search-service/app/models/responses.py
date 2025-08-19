@@ -28,3 +28,23 @@ class UpdateResponse(BaseModel):
     message: str
     updated_count: int
 
+class QASource(BaseModel):
+    id: str
+    score: float
+    fields: Optional[Dict[str, Any]] = None
+
+class QAResponse(BaseModel):
+    answer: str
+    sources: Optional[List[QASource]] = None
+    query: str
+
+class RecommendedCandidate(BaseModel):
+    id: str
+    score: float
+    reasoning: str
+    fields: Optional[Dict[str, Any]] = None
+
+class RecommendResponse(BaseModel):
+    query: str
+    candidates: List[RecommendedCandidate]
+

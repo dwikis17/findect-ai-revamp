@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
-from app.models.requests import SearchRequest, UpsertRequest, UpdateMetadataRequest
-from app.models.responses import SearchResponse, HealthResponse, UpsertResponse, UpdateResponse
+from app.models.requests import SearchRequest, UpsertRequest, UpdateMetadataRequest, QARequest, RecommendRequest
+from app.models.responses import SearchResponse, HealthResponse, UpsertResponse, UpdateResponse, QAResponse, RecommendResponse
 from app.services.search_service import SearchService
 
 router = APIRouter()
@@ -50,4 +50,20 @@ async def health_endpoint():
         )
     except Exception as e:
         raise HTTPException(status_code=503, detail=str(e))
+
+@router.post("/qa", response_model=QAResponse)
+async def qa_endpoint(request: QARequest):
+    """RAG QA endpoint: retrieve from Pinecone and synthesize answer with ChatGPT"""
+    try:
+        return search_service.qa(request)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.post("/recommend", response_model=RecommendResponse)
+async def recommend_endpoint(request: RecommendRequest):
+    """Recommendation endpoint: LLM builds a query, RAG retrieves and reranks, then LLM explains reasons per candidate"""
+    try:
+        return search_service.recommend(request)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 

@@ -16,31 +16,10 @@
       "name": "Root",
       "request": {
         "method": "GET",
-        "header": [
-          { "key": "Accept", "value": "application/json" }
-        ],
-        "url": {
-          "raw": "{{rootUrl}}/",
-          "host": ["{{rootUrl}}"],
-          "path": [""]
-        },
+        "header": [ { "key": "Accept", "value": "application/json" } ],
+        "url": "{{rootUrl}}/",
         "description": "Root route for a simple service status message."
-      },
-      "response": [
-        {
-          "name": "200 OK",
-          "originalRequest": {
-            "method": "GET",
-            "header": [ { "key": "Accept", "value": "application/json" } ],
-            "url": { "raw": "{{rootUrl}}/", "host": ["{{rootUrl}}"], "path": [""] }
-          },
-          "status": "OK",
-          "code": 200,
-          "_postman_previewlanguage": "json",
-          "header": [ { "key": "Content-Type", "value": "application/json" } ],
-          "body": "{\n  \"message\": \"RAG Semantic Search Service is running\"\n}"
-        }
-      ]
+      }
     },
     {
       "name": "API v1",
@@ -57,52 +36,9 @@
               "mode": "raw",
               "raw": "{\n  \"query\": \"find data engineers skilled in python\",\n  \"top_k\": 5,\n  \"filters\": {\n    \"visible_events\": { \"$in\": [\"event-123\", \"event-456\"] },\n    \"seniority\": \"senior\"\n  },\n  \"rerank\": {\n    \"model\": \"bge-reranker-v2-m3\",\n    \"top_n\": 5,\n    \"rank_fields\": [\"chunk_text\"]\n  },\n  \"include_metadata\": true\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/search",
-              "host": ["{{baseUrl}}"],
-              "path": ["search"]
-            },
+            "url": "{{baseUrl}}/search",
             "description": "Semantic search with optional metadata filters and reranking."
-          },
-          "response": [
-            {
-              "name": "200 OK",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  { "key": "Content-Type", "value": "application/json" },
-                  { "key": "Accept", "value": "application/json" }
-                ],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"query\": \"find data engineers skilled in python\",\n  \"top_k\": 5,\n  \"filters\": {\n    \"visible_events\": { \"$in\": [\"event-123\", \"event-456\"] },\n    \"seniority\": \"senior\"\n  },\n  \"rerank\": {\n    \"model\": \"bge-reranker-v2-m3\",\n    \"top_n\": 5,\n    \"rank_fields\": [\"chunk_text\"]\n  },\n  \"include_metadata\": true\n}"
-                },
-                "url": { "raw": "{{baseUrl}}/search", "host": ["{{baseUrl}}"], "path": ["search"] }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [ { "key": "Content-Type", "value": "application/json" } ],
-              "body": "{\n  \"hits\": [\n    {\n      \"id\": \"doc-123\",\n      \"score\": 0.9123,\n      \"fields\": {\n        \"visible_events\": [\"event-123\"],\n        \"skills\": [\"python\", \"ml\"],\n        \"seniority\": \"senior\",\n        \"profession\": \"data engineer\",\n        \"chunk_text\": \"...document chunk text...\"\n      }\n    }\n  ],\n  \"total_results\": 1,\n  \"query\": \"find data engineers skilled in python\"\n}"
-            },
-            {
-              "name": "500 Error",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  { "key": "Content-Type", "value": "application/json" },
-                  { "key": "Accept", "value": "application/json" }
-                ],
-                "body": { "mode": "raw", "raw": "{}" },
-                "url": { "raw": "{{baseUrl}}/search", "host": ["{{baseUrl}}"], "path": ["search"] }
-              },
-              "status": "Internal Server Error",
-              "code": 500,
-              "_postman_previewlanguage": "json",
-              "header": [ { "key": "Content-Type", "value": "application/json" } ],
-              "body": "{\n  \"detail\": \"Search failed\"\n}"
-            }
-          ]
+          }
         },
         {
           "name": "Upsert Records",
@@ -116,52 +52,9 @@
               "mode": "raw",
               "raw": "{\n  \"records\": [\n    {\n      \"id\": \"doc-123\",\n      \"chunk_text\": \"Alice is a senior data engineer with strong Python skills\",\n      \"attendee_id\": \"att-1\",\n      \"user_id\": \"usr-1\",\n      \"visible_events\": [\"event-123\"],\n      \"skills\": [\"python\", \"airflow\"],\n      \"seniority\": \"senior\",\n      \"profession\": \"data engineer\"\n    },\n    {\n      \"id\": \"doc-456\",\n      \"chunk_text\": \"Bob is a mid-level ML engineer\",\n      \"visible_events\": [\"event-456\"],\n      \"skills\": [\"pytorch\"],\n      \"seniority\": \"mid\",\n      \"profession\": \"ml engineer\"\n    }\n  ]\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/upsert",
-              "host": ["{{baseUrl}}"],
-              "path": ["upsert"]
-            },
+            "url": "{{baseUrl}}/upsert",
             "description": "Add or update records in the Pinecone index."
-          },
-          "response": [
-            {
-              "name": "200 OK",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  { "key": "Content-Type", "value": "application/json" },
-                  { "key": "Accept", "value": "application/json" }
-                ],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"records\": [\n    {\n      \"_id\": \"doc-123\",\n      \"chunk_text\": \"Alice is a senior data engineer with strong Python skills\",\n      \"visible_events\": [\"event-123\"],\n      \"skills\": [\"python\", \"airflow\"],\n      \"seniority\": \"senior\",\n      \"profession\": \"data engineer\"\n    }\n  ]\n}"
-                },
-                "url": { "raw": "{{baseUrl}}/upsert", "host": ["{{baseUrl}}"], "path": ["upsert"] }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [ { "key": "Content-Type", "value": "application/json" } ],
-              "body": "{\n  \"message\": \"Records upserted successfully\",\n  \"upserted_count\": 2\n}"
-            },
-            {
-              "name": "500 Error",
-              "originalRequest": {
-                "method": "POST",
-                "header": [
-                  { "key": "Content-Type", "value": "application/json" },
-                  { "key": "Accept", "value": "application/json" }
-                ],
-                "body": { "mode": "raw", "raw": "{}" },
-                "url": { "raw": "{{baseUrl}}/upsert", "host": ["{{baseUrl}}"], "path": ["upsert"] }
-              },
-              "status": "Internal Server Error",
-              "code": 500,
-              "_postman_previewlanguage": "json",
-              "header": [ { "key": "Content-Type", "value": "application/json" } ],
-              "body": "{\n  \"detail\": \"Upsert failed\"\n}"
-            }
-          ]
+          }
         },
         {
           "name": "Update Metadata",
@@ -175,93 +68,50 @@
               "mode": "raw",
               "raw": "{\n  \"records\": [\n    {\n      \"id\": \"doc-123\",\n      \"visible_events\": [\"event-789\"],\n      \"skills\": [\"python\", \"sql\"],\n      \"seniority\": \"lead\",\n      \"profession\": \"data engineer\"\n    }\n  ]\n}"
             },
-            "url": {
-              "raw": "{{baseUrl}}/update-metadata",
-              "host": ["{{baseUrl}}"],
-              "path": ["update-metadata"]
-            },
+            "url": "{{baseUrl}}/update-metadata",
             "description": "Update record metadata without re-embedding."
-          },
-          "response": [
-            {
-              "name": "200 OK",
-              "originalRequest": {
-                "method": "PUT",
-                "header": [
-                  { "key": "Content-Type", "value": "application/json" },
-                  { "key": "Accept", "value": "application/json" }
-                ],
-                "body": {
-                  "mode": "raw",
-                  "raw": "{\n  \"records\": [\n    {\n      \"id\": \"doc-123\",\n      \"visible_events\": [\"event-789\"],\n      \"skills\": [\"python\", \"sql\"],\n      \"seniority\": \"lead\",\n      \"profession\": \"data engineer\"\n    }\n  ]\n}"
-                },
-                "url": { "raw": "{{baseUrl}}/update-metadata", "host": ["{{baseUrl}}"], "path": ["update-metadata"] }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [ { "key": "Content-Type", "value": "application/json" } ],
-              "body": "{\n  \"message\": \"Metadata updated successfully\",\n  \"updated_count\": 1\n}"
+          }
+        },
+        {
+          "name": "QA (RAG Answer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"What seniority and skills does user usr-1 have?\",\n  \"top_k\": 5,\n  \"filters\": {\n    \"visible_events\": { \"$in\": [\"event-123\"] }\n  },\n  \"rerank\": {\n    \"model\": \"bge-reranker-v2-m3\",\n    \"top_n\": 5,\n    \"rank_fields\": [\"chunk_text\"]\n  },\n  \"include_sources\": true\n}"
             },
-            {
-              "name": "500 Error",
-              "originalRequest": {
-                "method": "PUT",
-                "header": [
-                  { "key": "Content-Type", "value": "application/json" },
-                  { "key": "Accept", "value": "application/json" }
-                ],
-                "body": { "mode": "raw", "raw": "{}" },
-                "url": { "raw": "{{baseUrl}}/update-metadata", "host": ["{{baseUrl}}"], "path": ["update-metadata"] }
-              },
-              "status": "Internal Server Error",
-              "code": 500,
-              "_postman_previewlanguage": "json",
-              "header": [ { "key": "Content-Type", "value": "application/json" } ],
-              "body": "{\n  \"detail\": \"Metadata update failed\"\n}"
-            }
-          ]
+            "url": "{{baseUrl}}/qa",
+            "description": "RAG QA endpoint: retrieves context from Pinecone and synthesizes an answer with ChatGPT. Requires OPENAI_API_KEY configured on the server."
+          }
+        },
+        {
+          "name": "Recommend (Profile→Query→Top3 Reasons)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"profile\": {\n    \"role\": \"founder\",\n    \"industry\": \"climate tech\",\n    \"location\": \"SF\"\n  },\n  \"motivations\": {\n    \"goal\": \"meet senior data scientists interested in climate\"\n  },\n  \"top_k\": 10,\n  \"rerank_top_n\": 3\n}"
+            },
+            "url": "{{baseUrl}}/recommend",
+            "description": "LLM builds a query from profile/motivations → Pinecone retrieves top_k and reranks → LLM writes tailored reasons for the top 3 candidates."
+          }
         },
         {
           "name": "Health",
           "request": {
             "method": "GET",
             "header": [ { "key": "Accept", "value": "application/json" } ],
-            "url": {
-              "raw": "{{baseUrl}}/health",
-              "host": ["{{baseUrl}}"],
-              "path": ["health"]
-            },
+            "url": "{{baseUrl}}/health",
             "description": "Health check endpoint."
-          },
-          "response": [
-            {
-              "name": "200 OK",
-              "originalRequest": {
-                "method": "GET",
-                "header": [ { "key": "Accept", "value": "application/json" } ],
-                "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [ { "key": "Content-Type", "value": "application/json" } ],
-              "body": "{\n  \"status\": \"healthy\",\n  \"index_name\": \"dense-index\",\n  \"namespace\": \"global-profiles\"\n}"
-            },
-            {
-              "name": "503 Error",
-              "originalRequest": {
-                "method": "GET",
-                "header": [ { "key": "Accept", "value": "application/json" } ],
-                "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
-              },
-              "status": "Service Unavailable",
-              "code": 503,
-              "_postman_previewlanguage": "json",
-              "header": [ { "key": "Content-Type", "value": "application/json" } ],
-              "body": "{\n  \"detail\": \"Service unavailable\"\n}"
-            }
-          ]
+          }
         }
       ]
     }
