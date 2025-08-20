@@ -168,15 +168,51 @@ class SearchService:
             "seniority",
             "profession",
         ]
+        # Exclude recommending the requester themself
+        profile_user_id = None
+        profile_attendee_id = None
+        try:
+            profile_user_id = request.profile.get("user_id")
+            profile_attendee_id = request.profile.get("attendee_id")
+        except Exception:
+            profile_user_id = None
+            profile_attendee_id = None
+
+        base_filter = request.filters or {}
+        exclusion_clauses: list[dict] = []
+        if profile_user_id:
+            exclusion_clauses.append({"user_id": {"$ne": profile_user_id}})
+        if profile_attendee_id:
+            exclusion_clauses.append({"attendee_id": {"$ne": profile_attendee_id}})
+
+        composed_filter = None
+        if base_filter and exclusion_clauses:
+            composed_filter = {"$and": [base_filter] + exclusion_clauses}
+        elif exclusion_clauses:
+            composed_filter = {"$and": exclusion_clauses} if len(exclusion_clauses) > 1 else exclusion_clauses[0]
+        else:
+            composed_filter = base_filter if base_filter else None
+
         rerank = {"model": "bge-reranker-v2-m3", "top_n": request.rerank_top_n, "rank_fields": ["chunk_text"]}
         results = self.pinecone_service.search(
             query=generated_query,
             top_k=request.top_k,
-            filters=request.filters,
+            filters=composed_filter,
             rerank=rerank,
             fields=fields,
         )
         raw_hits = results.get("result", {}).get("hits", [])
+        # Post-filter safety: remove hits matching requester ids
+        if raw_hits and (profile_user_id or profile_attendee_id):
+            filtered_hits = []
+            for h in raw_hits:
+                f = h.get("fields") or {}
+                if profile_user_id and f.get("user_id") == profile_user_id:
+                    continue
+                if profile_attendee_id and f.get("attendee_id") == profile_attendee_id:
+                    continue
+                filtered_hits.append(h)
+            raw_hits = filtered_hits
         top_hits = raw_hits[: request.rerank_top_n] if raw_hits else []
 
         # 3) LLM: generate tailored reasons for each top candidate
