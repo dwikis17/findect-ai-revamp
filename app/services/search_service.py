@@ -1,7 +1,7 @@
 from typing import Dict, Any, List, Optional
 from app.services.pinecone_service import PineconeService
-from app.models.requests import SearchRequest, UpsertRequest, UpdateMetadataRequest, QARequest, RecommendRequest
-from app.models.responses import SearchResponse, SearchHit, QAResponse, QASource, RecommendResponse, RecommendedCandidate
+from app.models.requests import SearchRequest, UpsertRequest, UpdateMetadataRequest, QARequest, RecommendRequest, ProcessAttendeeRequest, AttendeeRecommendationRequest
+from app.models.responses import SearchResponse, SearchHit, QAResponse, QASource, RecommendResponse, RecommendedCandidate, ProcessAttendeeResponse, AttendeeRecommendationResponse
 from app.services.llm_service import LLMService
 from app.services.prompt_builder import build_rag_messages, build_query_from_profile_messages, build_recommendations_messages
 
@@ -30,6 +30,51 @@ class SearchService:
         if record.get("user_id"):
             parts.append(f"User ID: {record['user_id']}")
         # Join with separators to create a single chunk for embedding
+        return " | ".join(parts)
+
+    def _build_attendee_chunk_text(self, attendee: Dict[str, Any]) -> str:
+        """Build chunk text from attendee data, excluding null fields"""
+        parts: List[str] = []
+        
+        # Add basic info if not null
+        if attendee.get("userName"):
+            parts.append(f"Name: {attendee['userName']}")
+        if attendee.get("nickname"):
+            parts.append(f"Nickname: {attendee['nickname']}")
+        if attendee.get("linkedinUsername"):
+            parts.append(f"LinkedIn: {attendee['linkedinUsername']}")
+        
+        # Add profession info if not null
+        profession = attendee.get("profession")
+        if profession and profession.get("name"):
+            parts.append(f"Profession: {profession['name']}")
+            if profession.get("categoryName"):
+                parts.append(f"Category: {profession['categoryName']}")
+        
+        # Add goals category if not null
+        goals = attendee.get("goalsCategory")
+        if goals and goals.get("name"):
+            parts.append(f"Goals: {goals['name']}")
+        
+        # Add answers, filtering out null values
+        answers = attendee.get("answers", [])
+        if answers:
+            answer_parts = []
+            for answer in answers:
+                if answer.get("textValue"):
+                    answer_parts.append(f"Q: {answer['question']} A: {answer['textValue']}")
+                elif answer.get("answerLabel"):
+                    answer_parts.append(f"Q: {answer['question']} A: {answer['answerLabel']}")
+                elif answer.get("numberValue") is not None:
+                    answer_parts.append(f"Q: {answer['question']} A: {answer['numberValue']}")
+                elif answer.get("dateValue"):
+                    answer_parts.append(f"Q: {answer['question']} A: {answer['dateValue']}")
+                elif answer.get("rank") is not None:
+                    answer_parts.append(f"Q: {answer['question']} A: Rank {answer['rank']}")
+            
+            if answer_parts:
+                parts.append("Answers: " + " | ".join(answer_parts))
+        
         return " | ".join(parts)
 
     def search(self, request: SearchRequest) -> SearchResponse:
@@ -251,4 +296,163 @@ class SearchService:
             )
 
         return RecommendResponse(query=generated_query, candidates=candidates)
+
+    def process_attendee(self, request: ProcessAttendeeRequest) -> ProcessAttendeeResponse:
+        """Process attendee data and store in vector database"""
+        try:
+            # Build chunk text from attendee data
+            attendee_dict = request.attendee.model_dump(exclude_none=True)
+            chunk_text = self._build_attendee_chunk_text(attendee_dict)
+            
+            # Create record for vector store
+            record = {
+                "id": f"{request.eventId}_{request.attendee.attendeeId}",
+                "chunk_text": chunk_text,
+                "eventId": request.eventId,
+                "attendeeId": request.attendee.attendeeId,
+            }
+            
+            # Add optional fields if not null
+            if attendee_dict.get("userName"):
+                record["userName"] = attendee_dict["userName"]
+            if attendee_dict.get("userEmail"):
+                record["userEmail"] = attendee_dict["userEmail"]
+            if attendee_dict.get("nickname"):
+                record["nickname"] = attendee_dict["nickname"]
+            if attendee_dict.get("linkedinUsername"):
+                record["linkedinUsername"] = attendee_dict["linkedinUsername"]
+            if attendee_dict.get("photoLink"):
+                record["photoLink"] = attendee_dict["photoLink"]
+            
+            # Add profession info if not null
+            profession = attendee_dict.get("profession")
+            if profession and profession.get("name"):
+                record["profession"] = profession["name"]
+                if profession.get("categoryName"):
+                    record["professionCategory"] = profession["categoryName"]
+            
+            # Add goals category if not null
+            goals = attendee_dict.get("goalsCategory")
+            if goals and goals.get("name"):
+                record["goalsCategory"] = goals["name"]
+            
+            # Upsert to vector store
+            self.pinecone_service.upsert_records([record])
+            
+            return ProcessAttendeeResponse(
+                message="Attendee data processed successfully",
+                status="success"
+            )
+        except Exception as e:
+            return ProcessAttendeeResponse(
+                message=f"Failed to process attendee data: {str(e)}",
+                status="error"
+            )
+
+    def get_attendee_recommendations(self, request: AttendeeRecommendationRequest) -> AttendeeRecommendationResponse:
+        """Generate networking recommendations for an attendee"""
+        try:
+            # 1) LLM: generate a query from attendee profile
+            attendee_dict = request.attendee.model_dump(exclude_none=True)
+            profile = {
+                "attendeeId": attendee_dict["attendeeId"],
+                "userName": attendee_dict.get("userName"),
+                "profession": attendee_dict.get("profession", {}).get("name") if attendee_dict.get("profession") else None,
+                "professionCategory": attendee_dict.get("profession", {}).get("categoryName") if attendee_dict.get("profession") else None,
+                "goalsCategory": attendee_dict.get("goalsCategory", {}).get("name") if attendee_dict.get("goalsCategory") else None,
+                "answers": attendee_dict.get("answers", [])
+            }
+            
+            query_messages = build_query_from_profile_messages(profile, {"goal": "find networking matches"})
+            generated_query = self._get_llm().generate(query_messages).strip().strip('"')
+            if not generated_query:
+                generated_query = "professionals with similar interests and goals"
+
+            # 2) RAG: search for other attendees in the same event, excluding the requester
+            fields = [
+                "chunk_text",
+                "eventId",
+                "attendeeId",
+                "userName",
+                "profession",
+                "professionCategory",
+                "goalsCategory",
+                "nickname",
+                "linkedinUsername"
+            ]
+            
+            # Filter by event and exclude the requester
+            filters = {
+                "$and": [
+                    {"eventId": request.eventId},
+                    {"attendeeId": {"$ne": request.attendee.attendeeId}}
+                ]
+            }
+            
+            rerank = {"model": "bge-reranker-v2-m3", "top_n": request.rerank_top_n, "rank_fields": ["chunk_text"]}
+            results = self.pinecone_service.search(
+                query=generated_query,
+                top_k=request.top_k,
+                filters=filters,
+                rerank=rerank,
+                fields=fields,
+            )
+            
+            raw_hits = results.get("result", {}).get("hits", [])
+            top_hits = raw_hits[:request.rerank_top_n] if raw_hits else []
+            
+            if not top_hits:
+                return AttendeeRecommendationResponse(
+                    eventId=request.eventId,
+                    recommendations=[]
+                )
+
+            # 3) LLM: generate networking reasoning for each candidate
+            reasons_messages = build_recommendations_messages(
+                generated_query, 
+                top_hits, 
+                profile, 
+                {"goal": "find networking matches for collaboration and mutual benefit"}
+            )
+            reasons_json = self._get_llm().generate(reasons_messages)
+
+            # Parse reasoning JSON
+            import json, re
+            match = re.search(r"\{[\s\S]*\}", reasons_json)
+            obj = {"candidates": []}
+            if match:
+                try:
+                    obj = json.loads(match.group(0))
+                except Exception:
+                    obj = {"candidates": []}
+
+            reasoning_map = {}
+            for item in obj.get("candidates", []):
+                cid = str(item.get("id", "")).strip()
+                if cid:
+                    reasoning_map[cid] = str(item.get("reasoning", "")).strip()
+
+            # Build recommendations
+            recommendations = []
+            for hit in top_hits:
+                target_attendee_id = hit.get("fields", {}).get("attendeeId")
+                if target_attendee_id:
+                    recommendations.append({
+                        "sourceAttendeeId": request.attendee.attendeeId,
+                        "targetAttendeeId": target_attendee_id,
+                        "score": round(hit.get("_score") or hit.get("score") or 0.0, 4),
+                        "reasoning": reasoning_map.get(hit.get("_id") or hit.get("id"), "Strong networking potential based on shared interests and complementary skills.")
+                    })
+
+            return AttendeeRecommendationResponse(
+                eventId=request.eventId,
+                recommendations=recommendations
+            )
+            
+        except Exception as e:
+            # Return empty recommendations on error
+            return AttendeeRecommendationResponse(
+                eventId=request.eventId,
+                recommendations=[]
+            )
 

@@ -45,3 +45,42 @@ class RecommendRequest(BaseModel):
     rerank_top_n: int = 3
     filters: Optional[Dict[str, Any]] = None
 
+# New AI Attendees models
+class Answer(BaseModel):
+    question: str
+    questionType: str
+    answerLabel: Optional[str] = None
+    rank: Optional[int] = None
+    weight: Optional[float] = None
+    textValue: Optional[str] = None
+    numberValue: Optional[float] = None
+    dateValue: Optional[str] = None
+
+class Profession(BaseModel):
+    name: str
+    categoryName: str
+
+class GoalsCategory(BaseModel):
+    name: str
+
+class Attendee(BaseModel):
+    attendeeId: str
+    userName: Optional[str] = None
+    userEmail: Optional[str] = None
+    nickname: Optional[str] = None
+    linkedinUsername: Optional[str] = None
+    photoLink: Optional[str] = None
+    profession: Optional[Profession] = None
+    goalsCategory: Optional[GoalsCategory] = None
+    answers: List[Answer]
+
+class ProcessAttendeeRequest(BaseModel):
+    eventId: str
+    attendee: Attendee
+
+class AttendeeRecommendationRequest(BaseModel):
+    eventId: str
+    attendee: Attendee
+    top_k: int = 10
+    rerank_top_n: int = 6
+

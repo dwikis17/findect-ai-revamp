@@ -2,7 +2,7 @@
 
 ## Quickstart
 
-1. Create a `.env` at `rag-search-service/.env` with:
+1. Create a `.env` at the project root with:
 
 ```
 PINECONE_API_KEY=your_pinecone_key
@@ -29,14 +29,8 @@ pip install -r requirements.txt
 3. Start the API:
 
 ```bash
-# From the rag-search-service/ folder
+# From the project root
 uvicorn app.main:app --reload
-```
-
-If starting from repo root, either `cd rag-search-service/` or set `PYTHONPATH`:
-
-```bash
-PYTHONPATH=$(pwd)/rag-search-service uvicorn app.main:app --reload --app-dir rag-search-service
 ```
 
 4. Verify:
@@ -91,7 +85,7 @@ Notes:
 - Requires `OPENAI_API_KEY` set in `.env`.
 - If no relevant context is found, the API returns a fallback answer: "I don't know based on the available context."
 
-## Recommend Endpoint (Profile → Query → Top 3 with Reasons)
+## Recommend Endpoint (Profile → Query → Top3 Reasons)
 
 - Path: `POST /api/v1/recommend`
 - Flow: LLM builds a concise query from the provided `profile` and `motivations` → Pinecone retrieves top_k (default 10) and reranks to top N (default 3) → LLM writes tailored reasons for each top candidate.
@@ -145,6 +139,108 @@ Notes:
 - Requires `OPENAI_API_KEY` set in `.env`.
 - You can tune retrieval size via `top_k` and rerank size via `rerank_top_n`.
 
+## AI Attendees Endpoints
+
+### Process Attendee Data
+
+- Path: `POST /api/v1/ai/attendees/process`
+- Purpose: Submit individual attendee information for AI processing and store in vector database
+- Request:
+
+```json
+{
+  "eventId": "550e8400-e29b-41d4-a716-446655440000",
+  "attendee": {
+    "attendeeId": "123e4567-e89b-12d3-a456-426614174000",
+    "userName": "Alice Johnson",
+    "profession": {
+      "name": "Software Engineer",
+      "categoryName": "Technology"
+    },
+    "goalsCategory": {
+      "name": "Career Development"
+    },
+    "answers": [
+      {
+        "question": "What are your primary career goals?",
+        "questionType": "MULTI_SELECT",
+        "answerLabel": "Learn new technologies"
+      },
+      {
+        "question": "Describe your ideal collaboration style",
+        "questionType": "FREE_TEXT",
+        "textValue": "I prefer structured communication with clear goals and regular check-ins."
+      }
+    ]
+  }
+}
+```
+
+- Response:
+
+```json
+{
+  "message": "Attendee data processed successfully",
+  "status": "success"
+}
+```
+
+Notes:
+
+- Null fields are automatically excluded from the vector store
+- `eventId` and `attendeeId` are stored as metadata
+- All other fields are combined into `chunk_text` for semantic search
+
+### Get Attendee Recommendations
+
+- Path: `POST /api/v1/ai/attendees/recommendations`
+- Purpose: Generate networking recommendations for an attendee based on their profile and other attendees in the same event
+- Flow: LLM builds query from attendee profile → RAG retrieves and reranks other attendees → LLM explains networking potential for each match
+- Request:
+
+```json
+{
+  "eventId": "550e8400-e29b-41d4-a716-446655440000",
+  "attendee": {
+    "attendeeId": "123e4567-e89b-12d3-a456-426614174000",
+    "userName": "Alice Johnson",
+    "profession": {
+      "name": "Software Engineer",
+      "categoryName": "Technology"
+    },
+    "goalsCategory": {
+      "name": "Career Development"
+    },
+    "answers": [...]
+  },
+  "top_k": 10,
+  "rerank_top_n": 6
+}
+```
+
+- Response:
+
+```json
+{
+  "eventId": "550e8400-e29b-41d4-a716-446655440000",
+  "recommendations": [
+    {
+      "sourceAttendeeId": "123e4567-e89b-12d3-a456-426614174000",
+      "targetAttendeeId": "234e5678-e89b-12d3-a456-426614174011",
+      "score": 0.845,
+      "reasoning": "Both attendees work in technology roles and show complementary skills. Alice's software engineering background pairs well with Bob's UX design expertise."
+    }
+  ]
+}
+```
+
+Notes:
+
+- Requires `OPENAI_API_KEY` set in `.env`
+- Automatically excludes the requesting attendee from recommendations
+- Filters by `eventId` to only recommend within the same event
+- Scores are rounded to 4 decimal places
+
 ## Seeding data (populate Pinecone)
 
 You can upsert sample or custom data directly via the CLI seeding script.
@@ -171,3 +267,5 @@ Import `CH4-RAG-Search.postman_collection.json` and use:
 - `POST /api/v1/search` to retrieve documents
 - `POST /api/v1/qa` to get grounded answers with citations
 - `POST /api/v1/recommend` to get top 3 candidates with tailored reasons
+- `POST /api/v1/ai/attendees/process` to store attendee data for AI processing
+- `POST /api/v1/ai/attendees/recommendations` to get networking recommendations

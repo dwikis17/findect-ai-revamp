@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
-from app.models.requests import SearchRequest, UpsertRequest, UpdateMetadataRequest, QARequest, RecommendRequest
-from app.models.responses import SearchResponse, HealthResponse, UpsertResponse, UpdateResponse, QAResponse, RecommendResponse
+from app.models.requests import SearchRequest, UpsertRequest, UpdateMetadataRequest, QARequest, RecommendRequest, ProcessAttendeeRequest, AttendeeRecommendationRequest
+from app.models.responses import SearchResponse, HealthResponse, UpsertResponse, UpdateResponse, QAResponse, RecommendResponse, ProcessAttendeeResponse, AttendeeRecommendationResponse
 from app.services.search_service import SearchService
 
 router = APIRouter()
@@ -61,9 +61,26 @@ async def qa_endpoint(request: QARequest):
 
 @router.post("/recommend", response_model=RecommendResponse)
 async def recommend_endpoint(request: RecommendRequest):
-    """Recommendation endpoint: LLM builds a query, RAG retrieves and reranks, then LLM explains reasons per candidate"""
+    """Recommendation endpoint: LLM generates query, RAG retrieves+rERANKS, LLM explains reasons per candidate."""
     try:
         return search_service.recommend(request)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+# New AI Attendees endpoints
+@router.post("/ai/attendees/process", response_model=ProcessAttendeeResponse)
+async def process_attendee_endpoint(request: ProcessAttendeeRequest):
+    """Process attendee data and store in vector database for AI processing"""
+    try:
+        return search_service.process_attendee(request)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.post("/ai/attendees/recommendations", response_model=AttendeeRecommendationResponse)
+async def attendee_recommendations_endpoint(request: AttendeeRecommendationRequest):
+    """Generate networking recommendations for an attendee based on their profile and other attendees in the same event"""
+    try:
+        return search_service.get_attendee_recommendations(request)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
