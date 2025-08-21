@@ -65,11 +65,7 @@ class GoalsCategory(BaseModel):
 
 class Attendee(BaseModel):
     attendeeId: str
-    userName: Optional[str] = None
-    userEmail: Optional[str] = None
-    nickname: Optional[str] = None
-    linkedinUsername: Optional[str] = None
-    photoLink: Optional[str] = None
+    nickname: str
     profession: Optional[Profession] = None
     goalsCategory: Optional[GoalsCategory] = None
     answers: List[Answer]

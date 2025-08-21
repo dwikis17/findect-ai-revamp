@@ -152,7 +152,7 @@ Notes:
   "eventId": "550e8400-e29b-41d4-a716-446655440000",
   "attendee": {
     "attendeeId": "123e4567-e89b-12d3-a456-426614174000",
-    "userName": "Alice Johnson",
+    "nickname": "Alice Johnson",
     "profession": {
       "name": "Software Engineer",
       "categoryName": "Technology"
@@ -203,7 +203,7 @@ Notes:
   "eventId": "550e8400-e29b-41d4-a716-446655440000",
   "attendee": {
     "attendeeId": "123e4567-e89b-12d3-a456-426614174000",
-    "userName": "Alice Johnson",
+    "nickname": "Alice",
     "profession": {
       "name": "Software Engineer",
       "categoryName": "Technology"

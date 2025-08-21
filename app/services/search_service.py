@@ -36,13 +36,8 @@ class SearchService:
         """Build chunk text from attendee data, excluding null fields"""
         parts: List[str] = []
         
-        # Add basic info if not null
-        if attendee.get("userName"):
-            parts.append(f"Name: {attendee['userName']}")
-        if attendee.get("nickname"):
-            parts.append(f"Nickname: {attendee['nickname']}")
-        if attendee.get("linkedinUsername"):
-            parts.append(f"LinkedIn: {attendee['linkedinUsername']}")
+        # Add basic info (nickname is always provided)
+        parts.append(f"Nickname: {attendee['nickname']}")
         
         # Add profession info if not null
         profession = attendee.get("profession")
@@ -312,17 +307,8 @@ class SearchService:
                 "attendeeId": request.attendee.attendeeId,
             }
             
-            # Add optional fields if not null
-            if attendee_dict.get("userName"):
-                record["userName"] = attendee_dict["userName"]
-            if attendee_dict.get("userEmail"):
-                record["userEmail"] = attendee_dict["userEmail"]
-            if attendee_dict.get("nickname"):
-                record["nickname"] = attendee_dict["nickname"]
-            if attendee_dict.get("linkedinUsername"):
-                record["linkedinUsername"] = attendee_dict["linkedinUsername"]
-            if attendee_dict.get("photoLink"):
-                record["photoLink"] = attendee_dict["photoLink"]
+            # Add required fields (nickname is always provided)
+            record["nickname"] = attendee_dict["nickname"]
             
             # Add profession info if not null
             profession = attendee_dict.get("profession")
@@ -356,7 +342,7 @@ class SearchService:
             attendee_dict = request.attendee.model_dump(exclude_none=True)
             profile = {
                 "attendeeId": attendee_dict["attendeeId"],
-                "userName": attendee_dict.get("userName"),
+                "nickname": attendee_dict["nickname"],
                 "profession": attendee_dict.get("profession", {}).get("name") if attendee_dict.get("profession") else None,
                 "professionCategory": attendee_dict.get("profession", {}).get("categoryName") if attendee_dict.get("profession") else None,
                 "goalsCategory": attendee_dict.get("goalsCategory", {}).get("name") if attendee_dict.get("goalsCategory") else None,
@@ -373,12 +359,10 @@ class SearchService:
                 "chunk_text",
                 "eventId",
                 "attendeeId",
-                "userName",
                 "profession",
                 "professionCategory",
                 "goalsCategory",
-                "nickname",
-                "linkedinUsername"
+                "nickname"
             ]
             
             # Filter by event and exclude the requester

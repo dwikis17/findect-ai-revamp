@@ -7,12 +7,13 @@
 **Description:** Submit individual attendee information for AI processing/training. No response expected.
 
 **Request Body Example:**
+
 ```json
 {
   "eventId": "550e8400-e29b-41d4-a716-446655440000",
   "attendee": {
     "attendeeId": "123e4567-e89b-12d3-a456-426614174000",
-      "userName": "Alice Johnson",
+      "nickname": "Alice Johnson",
       "profession": {
         "name": "Software Engineer",
         "categoryName": "Technology"
@@ -78,6 +79,7 @@
 ```
 
 **Expected Response:**
+
 ```json
 {
   "message": "Attendee data processed successfully",
@@ -94,6 +96,7 @@
 **Description:** Submit individual attendee information and receive AI-generated recommendations for networking matches with other attendees in the same event.
 
 **Request Body Example:**
+
 ```json
 {
   "eventId": "550e8400-e29b-41d4-a716-446655440000",
@@ -165,6 +168,7 @@
 ```
 
 **Expected Response:**
+
 ```json
 {
   "eventId": "550e8400-e29b-41d4-a716-446655440000",
@@ -172,37 +176,37 @@
     {
       "sourceAttendeeId": "123e4567-e89b-12d3-a456-426614174000",
       "targetAttendeeId": "234e5678-e89b-12d3-a456-426614174011",
-      "score": 0.8450,
+      "score": 0.845,
       "reasoning": "Both attendees work in technology roles and show complementary skills. Alice's software engineering background pairs well with Bob's UX design expertise. Alice's interest in learning new technologies aligns with Bob's skill development goals in user research and prototyping."
     },
     {
       "sourceAttendeeId": "123e4567-e89b-12d3-a456-426614174000",
       "targetAttendeeId": "345e6789-e89b-12d3-a456-426614174018",
-      "score": 0.7250,
+      "score": 0.725,
       "reasoning": "Alice and Carol both focus on career development and work in technology. Carol's product management experience and leadership goals could provide valuable mentorship opportunities for Alice's networking and technology learning objectives."
     },
     {
       "sourceAttendeeId": "234e5678-e89b-12d3-a456-426614174011",
       "targetAttendeeId": "123e4567-e89b-12d3-a456-426614174000",
-      "score": 0.7800,
+      "score": 0.78,
       "reasoning": "Bob's UX design skills complement Alice's software engineering background. Their collaboration could bridge the gap between technical implementation and user experience design. Both value structured communication and defined roles."
     },
     {
       "sourceAttendeeId": "234e5678-e89b-12d3-a456-426614174011",
       "targetAttendeeId": "345e6789-e89b-12d3-a456-426614174018",
-      "score": 0.6900,
+      "score": 0.69,
       "reasoning": "Bob's UX design skills align well with Carol's product management role. Carol's experience could help Bob understand the strategic aspects of design decisions, while Bob's user research interests support Carol's product development needs."
     },
     {
       "sourceAttendeeId": "345e6789-e89b-12d3-a456-426614174018",
       "targetAttendeeId": "123e4567-e89b-12d3-a456-426614174000",
-      "score": 0.7100,
+      "score": 0.71,
       "reasoning": "Carol's leadership experience and product management background could provide valuable mentorship for Alice's career development goals. Their shared focus on technology and career growth creates a strong foundation for meaningful networking."
     },
     {
       "sourceAttendeeId": "345e6789-e89b-12d3-a456-426614174018",
       "targetAttendeeId": "234e5678-e89b-12d3-a456-426614174011",
-      "score": 0.6650,
+      "score": 0.665,
       "reasoning": "Carol's product management experience complements Bob's UX design focus. Carol could benefit from Bob's user research skills for product validation, while Bob could gain insights into product strategy and roadmap planning from Carol's leadership experience."
     }
   ]
@@ -214,17 +218,15 @@
 ## Data Structure Notes
 
 ### Attendee Object Fields:
+
 - **attendeeId**: Unique identifier for the attendee
 - **userId**: User ID if registered user, null if visitor
-- **userName, userEmail**: Basic user information
-- **nickname**: Optional preferred name
-- **linkedinUsername**: LinkedIn profile handle
-- **photoLink**: Profile photo URL
-- **profession**: Profession name and category name
+- **nickname**: name
 - **goalsCategory**: Selected goals category name
 - **answers**: Array of all question responses
 
 ### Answer Object Fields:
+
 - **question**: Full question text
 - **questionType**: Type of question (SINGLE_CHOICE, MULTI_SELECT, etc.)
 - **answerLabel**: Text of selected option (for choice-based questions)
@@ -235,6 +237,7 @@
 - **dateValue**: Date response (ISO 8601 format)
 
 ### Recommendation Response Fields:
+
 - **eventId**: Event identifier
 - **sourceAttendeeId**: Attendee requesting recommendations
 - **targetAttendeeId**: Recommended attendee to connect with
