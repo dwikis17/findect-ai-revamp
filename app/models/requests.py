@@ -77,6 +77,4 @@ class ProcessAttendeeRequest(BaseModel):
 class AttendeeRecommendationRequest(BaseModel):
     eventId: str
     attendee: Attendee
-    top_k: int = 10
-    rerank_top_n: int = 6
 

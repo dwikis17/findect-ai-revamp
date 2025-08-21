@@ -20,6 +20,7 @@ class LLMService:
                 messages=messages,
                 temperature=settings.openai_temperature,
                 max_tokens=settings.openai_max_output_tokens,
+                response_format={"type": "json_object"},
             )
             return response.choices[0].message.content or ""
         except Exception as e:

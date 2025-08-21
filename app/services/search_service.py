@@ -373,17 +373,17 @@ class SearchService:
                 ]
             }
             
-            rerank = {"model": "bge-reranker-v2-m3", "top_n": request.rerank_top_n, "rank_fields": ["chunk_text"]}
+            rerank = {"model": "bge-reranker-v2-m3", "top_n": 3, "rank_fields": ["chunk_text"]}
             results = self.pinecone_service.search(
                 query=generated_query,
-                top_k=request.top_k,
+                top_k=10,
                 filters=filters,
                 rerank=rerank,
                 fields=fields,
             )
             
             raw_hits = results.get("result", {}).get("hits", [])
-            top_hits = raw_hits[:request.rerank_top_n] if raw_hits else []
+            top_hits = raw_hits[:3] if raw_hits else []
             
             if not top_hits:
                 return AttendeeRecommendationResponse(
