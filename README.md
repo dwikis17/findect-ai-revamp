@@ -195,7 +195,7 @@ Notes:
 
 - Path: `POST /api/v1/ai/attendees/recommendations`
 - Purpose: Generate networking recommendations for an attendee based on their profile and other attendees in the same event
-- Flow: LLM builds query from attendee profile → RAG retrieves top 10 and reranks to top 3 → LLM explains networking potential for each of the 3 matches
+- Flow: LLM builds query from attendee profile → RAG retrieves top 10 and reranks to top 5 (or fewer if less available) → LLM selects top candidates (up to 3) and explains networking potential for each match
 - Request:
 
 ```json
@@ -238,8 +238,8 @@ Notes:
 - Requires `OPENAI_API_KEY` set in `.env`
 - Automatically excludes the requesting attendee from recommendations
 - Filters by `eventId` to only recommend within the same event
-- Always retrieves top 10 candidates and reranks to top 3
-- LLM generates reasoning for exactly 3 networking matches
+- Always retrieves top 10 candidates and reranks to top 5 (or fewer if less available)
+- LLM intelligently selects the top candidates (up to 3) and generates reasoning for each
 - Scores are rounded to 4 decimal places
 
 ## Seeding data (populate Pinecone)

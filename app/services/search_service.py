@@ -373,7 +373,7 @@ class SearchService:
                 ]
             }
             
-            rerank = {"model": "bge-reranker-v2-m3", "top_n": 3, "rank_fields": ["chunk_text"]}
+            rerank = {"model": "bge-reranker-v2-m3", "top_n": 5, "rank_fields": ["chunk_text"]}
             results = self.pinecone_service.search(
                 query=generated_query,
                 top_k=10,
@@ -383,7 +383,7 @@ class SearchService:
             )
             
             raw_hits = results.get("result", {}).get("hits", [])
-            top_hits = raw_hits[:3] if raw_hits else []
+            top_hits = raw_hits[:5] if raw_hits else []
             
             if not top_hits:
                 return AttendeeRecommendationResponse(
@@ -410,24 +410,34 @@ class SearchService:
                 except Exception:
                     obj = {"candidates": []}
 
-            reasoning_map = {}
-            for item in obj.get("candidates", []):
-                cid = str(item.get("id", "")).strip()
-                if cid:
-                    reasoning_map[cid] = str(item.get("reasoning", "")).strip()
-
-            # Build recommendations
+            # Build recommendations - only include candidates that ChatGPT selected
+            # ChatGPT will return exactly min(len(top_hits), 3) candidates
             recommendations = []
-            for hit in top_hits:
-                target_attendee_id = hit.get("fields", {}).get("attendeeId")
-                if target_attendee_id:
-                    recommendations.append({
-                        "sourceAttendeeId": request.attendee.attendeeId,
-                        "targetAttendeeId": target_attendee_id,
-                        "score": round(hit.get("_score") or hit.get("score") or 0.0, 4),
-                        "reasoning": reasoning_map.get(hit.get("_id") or hit.get("id"), "Strong networking potential based on shared interests and complementary skills.")
-                    })
+            for item in obj.get("candidates", []):
+                candidate_id = str(item.get("id", "")).strip()
+                if candidate_id:
+                    # Find the corresponding hit to get the score
+                    matching_hit = None
+                    for hit in top_hits:
+                        hit_id = hit.get("_id") or hit.get("id")
+                        if str(hit_id) == candidate_id:
+                            matching_hit = hit
+                            break
+                    
+                    if matching_hit:
+                        target_attendee_id = matching_hit.get("fields", {}).get("attendeeId")
+                        if target_attendee_id:
+                            recommendations.append({
+                                "sourceAttendeeId": request.attendee.attendeeId,
+                                "targetAttendeeId": target_attendee_id,
+                                "score": round(matching_hit.get("_score") or matching_hit.get("score") or 0.0, 4),
+                                "reasoning": str(item.get("reasoning", "")).strip()
+                            })
 
+            # Ensure we only return the number of candidates that ChatGPT selected (max 3)
+            if len(recommendations) > 3:
+                recommendations = recommendations[:3]
+            
             return AttendeeRecommendationResponse(
                 eventId=request.eventId,
                 recommendations=recommendations
