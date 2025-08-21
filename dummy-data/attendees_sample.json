@@ -1,7 +1,7 @@
 {
   "attendees": [
     {
-      "eventId": "climate-tech-summit-2024",
+      "eventId": "550e8400-e29b-41d4-a716-446655440000",
       "attendee": {
         "attendeeId": "alice-zhang-001",
         "nickname": "Alice",
@@ -57,7 +57,7 @@
       }
     },
     {
-      "eventId": "climate-tech-summit-2024",
+      "eventId": "550e8400-e29b-41d4-a716-446655440000",
       "attendee": {
         "attendeeId": "bob-chen-002",
         "nickname": "Bob",
@@ -113,7 +113,7 @@
       }
     },
     {
-      "eventId": "climate-tech-summit-2024",
+      "eventId": "550e8400-e29b-41d4-a716-446655440000",
       "attendee": {
         "attendeeId": "carlos-rodriguez-003",
         "nickname": "Carlos",
@@ -169,7 +169,7 @@
       }
     },
     {
-      "eventId": "climate-tech-summit-2024",
+      "eventId": "550e8400-e29b-41d4-a716-446655440000",
       "attendee": {
         "attendeeId": "diana-patel-004",
         "nickname": "Diana",
@@ -225,7 +225,7 @@
       }
     },
     {
-      "eventId": "climate-tech-summit-2024",
+      "eventId": "550e8400-e29b-41d4-a716-446655440000",
       "attendee": {
         "attendeeId": "emma-wilson-005",
         "nickname": "Emma",
@@ -281,7 +281,7 @@
       }
     },
     {
-      "eventId": "climate-tech-summit-2024",
+      "eventId": "550e8400-e29b-41d4-a716-446655440000",
       "attendee": {
         "attendeeId": "frank-kim-006",
         "nickname": "Frank",
@@ -337,7 +337,7 @@
       }
     },
     {
-      "eventId": "climate-tech-summit-2024",
+      "eventId": "550e8400-e29b-41d4-a716-446655440000",
       "attendee": {
         "attendeeId": "grace-nguyen-007",
         "nickname": "Grace",
@@ -393,7 +393,7 @@
       }
     },
     {
-      "eventId": "climate-tech-summit-2024",
+      "eventId": "550e8400-e29b-41d4-a716-446655440000",
       "attendee": {
         "attendeeId": "henry-thompson-008",
         "nickname": "Henry",
@@ -449,7 +449,7 @@
       }
     },
     {
-      "eventId": "climate-tech-summit-2024",
+      "eventId": "550e8400-e29b-41d4-a716-446655440000",
       "attendee": {
         "attendeeId": "isabella-silva-009",
         "nickname": "Isabella",
@@ -505,7 +505,7 @@
       }
     },
     {
-      "eventId": "climate-tech-summit-2024",
+      "eventId": "550e8400-e29b-41d4-a716-446655440000",
       "attendee": {
         "attendeeId": "james-okonkwo-010",
         "nickname": "James",
