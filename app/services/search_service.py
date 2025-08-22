@@ -365,7 +365,7 @@ class SearchService:
                 "nickname"
             ]
             
-            # Filter by event and exclude the requester
+            # Filter by event and exclude the requester (primary protection)
             filters = {
                 "$and": [
                     {"eventId": request.eventId},
@@ -412,6 +412,7 @@ class SearchService:
 
             # Build recommendations - only include candidates that ChatGPT selected
             # ChatGPT will return exactly min(len(top_hits), 3) candidates
+            # Double protection: Pinecone filter + code validation ensures self-recommendation never happens
             recommendations = []
             for item in obj.get("candidates", []):
                 candidate_id = str(item.get("id", "")).strip()
@@ -426,7 +427,8 @@ class SearchService:
                     
                     if matching_hit:
                         target_attendee_id = matching_hit.get("fields", {}).get("attendeeId")
-                        if target_attendee_id:
+                        # Double-check: never recommend the requesting user to themselves
+                        if target_attendee_id and target_attendee_id != request.attendee.attendeeId:
                             recommendations.append({
                                 "sourceAttendeeId": request.attendee.attendeeId,
                                 "targetAttendeeId": target_attendee_id,

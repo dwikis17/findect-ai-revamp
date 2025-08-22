@@ -236,7 +236,7 @@ Notes:
 Notes:
 
 - Requires `OPENAI_API_KEY` set in `.env`
-- Automatically excludes the requesting attendee from recommendations
+- **Double protection against self-recommendation**: Pinecone filter + code validation ensures users never get recommended to themselves
 - Filters by `eventId` to only recommend within the same event
 - Always retrieves top 10 candidates and reranks to top 5 (or fewer if less available)
 - LLM intelligently selects the top candidates (up to 3) and generates reasoning for each
