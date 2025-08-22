@@ -1,49 +1,18 @@
 from typing import List, Dict
 
-
-def build_rag_messages(question: str, hits: List[Dict]) -> List[Dict[str, str]]:
-    system_message = (
-        "You are a helpful assistant. Answer only from the provided context. "
-        "If the answer is not in the context, say that you cannot answer the question based information on the information provided."
-        "Cite sources as [1], [2], ... corresponding to the context items."
-    )
-
-    context_blocks: List[str] = []
-    for i, hit in enumerate(hits):
-        fields = hit.get("fields") or {}
-        chunk = fields.get("chunk_text") or ""
-        if chunk:
-            context_blocks.append(f"[{i + 1}] {chunk}")
-
-    context = "\n\n".join(context_blocks)
-
-    user_message = (
-        f"Question: {question}\n\n"
-        f"Context:\n{context}\n\n"
-        "Instructions:\n- Use only the context\n- Provide concise, factual answers\n- Cite sources like [1], [2]"
-    )
-
-    return [
-        {"role": "system", "content": system_message},
-        {"role": "user", "content": user_message},
-    ]
-
-
 def build_query_from_profile_messages(profile: Dict, motivations: Dict | None) -> List[Dict[str, str]]:
     system = (
         "You translate a user profile and motivations into a concise semantic search query. "
         "Output only the query text, no explanations. Keep it 3-12 words."
     )
-    user = """Profile JSON:
+    user = f"""Profile JSON:
 {profile}
 
 Motivations JSON:
-{motivations}
+{motivations or {}}
 
-Task: Produce one concise search query for a people vector database. Examples: "data scientists interested in climate", "senior python data engineers". Only output the query string.
-""".format(profile=profile, motivations=motivations or {})
+Task: Produce one concise search query for a people vector database. Examples: "data scientists interested in climate", "senior python data engineers". Only output the query string."""
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
-
 
 def build_recommendations_messages(query: str, top_hits: List[Dict], profile: Dict, motivations: Dict | None) -> List[Dict[str, str]]:
     system = (
