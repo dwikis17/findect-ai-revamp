@@ -16,10 +16,10 @@ Task: Produce one concise search query for a people vector database. Examples: "
 
 def build_recommendations_messages(query: str, top_hits: List[Dict], profile: Dict, motivations: Dict | None) -> List[Dict[str, str]]:
     system = (
-        "You are a helpful matchmaking assistant. From the candidates provided, carefully analyze and select the TOP candidates who would be the most beneficial connections for the user. "
+        "You are a helpful matchmaking assistant. From the candidates provided, carefully analyze and select the TOP candidates who would be the most beneficial connections for you. "
         "Consider shared interests, complementary skills, and mutual benefits. "
-        "For each of your selections, write 1-3 succinct bullet reasons explaining why they would be beneficial to connect with the user. "
-        "Be specific and ground all reasons in the candidate context. Return a strict JSON object with key 'candidates' as an array where each item has: id, reasoning (string with bullets). Do not include extra keys."
+        "For each of your selections, write 1-3 succinct bullet reasons explaining why they would be beneficial for you to connect with. "
+        "Be specific and ground all reasons in the candidate context. Use personal language like 'you' and 'your' to make it feel direct and personal. Return a strict JSON object with key 'candidates' as an array where each item has: id, reasoning (string with bullets). Do not include extra keys."
     )
     context_blocks: List[str] = []
     for i, h in enumerate(top_hits):
@@ -30,9 +30,10 @@ def build_recommendations_messages(query: str, top_hits: List[Dict], profile: Di
     context = "\n\n".join(context_blocks)
     user = (
         f"Query: {query}\n\n"
-        f"User Profile JSON:\n{profile}\n\nMotivations JSON:\n{motivations or {}}\n\n"
+        f"Your Profile JSON:\n{profile}\n\nYour Motivations JSON:\n{motivations or {}}\n\n"
         f"Candidates ({len(top_hits)} total):\n{context}\n\n"
         f"IMPORTANT: You must return EXACTLY {min(len(top_hits), 3)} candidates. Do not return more or fewer.\n"
+        f"Write the reasoning as if you're talking directly to the person whose profile this is. Use 'you' and 'your' language.\n"
         f"Return JSON schema with exactly {min(len(top_hits), 3)} candidates:\n{{\n  \"candidates\": [ {{ \"id\": string, \"reasoning\": string }} ]\n}}"
     )
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
