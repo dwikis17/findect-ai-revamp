@@ -124,9 +124,9 @@ class SearchService:
                 "answers": attendee_dict.get("answers", [])
             }
             
-            # Generate query using LLM for better search quality
+            # Generate query using LLM for better search quality (plain text output)
             query_messages = build_query_from_profile_messages(profile, {"goal": "find networking matches"})
-            generated_query = self._get_llm().generate(query_messages).strip().strip('"')
+            generated_query = self._get_llm().generate(query_messages, use_json=False).strip().strip('"')
             if not generated_query:
                 generated_query = f"professionals with similar interests and goals to {profile['nickname']}"
             
@@ -184,7 +184,7 @@ class SearchService:
                 profile, 
                 {"goal": "find networking matches for collaboration and mutual benefit"}
             )
-            reasons_json = self._get_llm().generate(reasons_messages)
+            reasons_json = self._get_llm().generate(reasons_messages, use_json=True)
             reasoning_time = time.time() - reasoning_start
             print(f"🔍 Reasoning generation time: {reasoning_time:.3f}s")
 

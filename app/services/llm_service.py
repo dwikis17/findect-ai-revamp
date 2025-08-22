@@ -13,15 +13,20 @@ class LLMService:
         except Exception as e:
             raise LLMUnavailableError(str(e))
 
-    def generate(self, messages: List[Dict[str, str]]) -> str:
+    def generate(self, messages: List[Dict[str, str]], use_json: bool = False) -> str:
         try:
-            response = self.client.chat.completions.create(
-                model=settings.openai_model,
-                messages=messages,
-                temperature=settings.openai_temperature,
-                max_tokens=settings.openai_max_output_tokens,
-                response_format={"type": "json_object"},
-            )
+            kwargs = {
+                "model": settings.openai_model,
+                "messages": messages,
+                "temperature": settings.openai_temperature,
+                "max_tokens": settings.openai_max_output_tokens,
+            }
+            
+            # Only use JSON format when explicitly requested
+            if use_json:
+                kwargs["response_format"] = {"type": "json_object"}
+            
+            response = self.client.chat.completions.create(**kwargs)
             return response.choices[0].message.content or ""
         except Exception as e:
             raise LLMError(str(e))
