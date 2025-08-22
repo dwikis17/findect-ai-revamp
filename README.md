@@ -11,6 +11,9 @@ NAMESPACE=global-profiles
 API_HOST=0.0.0.0
 API_PORT=8000
 
+# API Authentication
+API_TOKEN=your_secure_api_token_here
+
 # For AI Attendees endpoints (ChatGPT)
 OPENAI_API_KEY=your_openai_key
 OPENAI_MODEL=gpt-4o-mini
@@ -36,7 +39,11 @@ uvicorn app.main:app --reload
 4. Verify:
 
 ```bash
+# Test without authentication (will fail)
 curl http://127.0.0.1:8000/api/v1/health | cat
+
+# Test with authentication
+curl -H "Authorization: Bearer your_secure_api_token_here" http://127.0.0.1:8000/api/v1/health | cat
 ```
 
 ## AI Attendees Endpoints
@@ -44,6 +51,7 @@ curl http://127.0.0.1:8000/api/v1/health | cat
 ### Process Attendee
 
 - Path: `POST /api/v1/ai/attendees/process`
+- **Requires**: API token authentication
 - Purpose: Submit individual attendee information for AI processing/training. Stores attendee data in vector database for future recommendations.
 - Request:
 
@@ -104,6 +112,7 @@ Notes:
 ### Get Attendee Recommendations
 
 - Path: `POST /api/v1/ai/attendees/recommendations`
+- **Requires**: API token authentication
 - Purpose: Submit individual attendee information and receive AI-generated recommendations for networking matches with other attendees in the same event.
 - Flow:
 
@@ -147,10 +156,44 @@ Notes:
 - **Performance diagnostics**: Console output shows timing breakdown for each operation
 - Requires `OPENAI_API_KEY` set in `.env`
 
+## API Authentication
+
+All API endpoints require authentication using an API token. The token should be included in the `Authorization` header of your requests.
+
+### Authentication Methods
+
+1. **Bearer Token (Recommended)**:
+
+   ```
+   Authorization: Bearer your_secure_api_token_here
+   ```
+
+2. **Direct Token**:
+   ```
+   Authorization: your_secure_api_token_here
+   ```
+
+### Setting Up Authentication
+
+1. Add your API token to your `.env` file:
+
+   ```
+   API_TOKEN=your_secure_api_token_here
+   ```
+
+2. Include the token in all API requests:
+   ```bash
+   curl -H "Authorization: Bearer your_secure_api_token_here" \
+        http://127.0.0.1:8000/api/v1/health
+   ```
+
+**Note**: If no `API_TOKEN` is set in your environment, authentication will be disabled (allowing all requests). This is useful for development but should not be used in production.
+
 ## Health Check
 
 - Path: `GET /api/v1/health`
 - Purpose: Health check endpoint to verify service status and Pinecone connection
+- **Requires**: API token authentication
 - Response:
 
 ```json
@@ -170,6 +213,7 @@ Notes:
 | `NAMESPACE`                | Pinecone namespace              | Yes      | -             |
 | `API_HOST`                 | API host binding                | No       | `0.0.0.0`     |
 | `API_PORT`                 | API port                        | No       | `8000`        |
+| `API_TOKEN`                | API token for authentication    | No       | -             |
 | `OPENAI_API_KEY`           | OpenAI API key for AI endpoints | Yes      | -             |
 | `OPENAI_MODEL`             | OpenAI model to use             | No       | `gpt-4o-mini` |
 | `OPENAI_TEMPERATURE`       | OpenAI temperature setting      | No       | `0.2`         |
@@ -197,8 +241,12 @@ CH4-RAG-BE/
 # Start the service
 uvicorn app.main:app --reload
 
-# Test the health endpoint
+# Test the health endpoint (will fail without auth)
 curl http://127.0.0.1:8000/api/v1/health
+
+# Test with authentication
+curl -H "Authorization: Bearer your_secure_api_token_here" \
+     http://127.0.0.1:8000/api/v1/health
 
 # Test with sample data
 python scripts/populate_attendees.py

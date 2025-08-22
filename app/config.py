@@ -12,6 +12,9 @@ class Settings(BaseSettings):
     api_host: str = "0.0.0.0"
     api_port: int = 8000
     log_level: str = "info"
+    
+    # API Authentication
+    api_token: str | None = None
 
     # OpenAI settings (optional at import time)
     openai_api_key: str | None = None
