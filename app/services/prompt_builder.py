@@ -18,7 +18,7 @@ def build_recommendations_messages(query: str, top_hits: List[Dict], profile: Di
     system = (
         "You are a helpful matchmaking assistant. From the candidates provided, carefully analyze and select the TOP candidates who would be the most beneficial connections for you. "
         "Consider shared interests, complementary skills, and mutual benefits. "
-        "For each of your selections, write 1-3 succinct bullet reasons explaining why they would be beneficial for you to connect with. "
+        "For each of your selections, write 1 succinct bullet reason explaining why they would be beneficial for you to connect with. "
         "Be specific and ground all reasons in the candidate context. Use personal language like 'you' and 'your' to make it feel direct and personal. Return a strict JSON object with key 'candidates' as an array where each item has: id, reasoning (string with bullets). Do not include extra keys."
     )
     context_blocks: List[str] = []
